@@ -42,7 +42,7 @@ class ElementSelect extends Element
                 $key = $val;
             }
 
-            $sel = ($key === $this->value) ? 'selected = "selected"' : '';
+            $sel = $this->isOptionSelected($key) ? 'selected = "selected"' : '';
 
             $strOptions .= sprintf('<option value = "%s" %s>%s</option>', $key, $sel, $val);
         }
@@ -83,6 +83,20 @@ class ElementSelect extends Element
         }
 
         return sprintf('<select id = "%s" %s %s %s name = "%s">%s</select>' . $suggestedValues . '', $htmlName, $onChange, $size, $multiple, $htmlName, $strOptions);
+    }
+
+    /**
+     * Option keys are PHP array keys, so numeric keys are stored as ints, while values arrive as
+     * strings (from $_POST) or as ints/null (from a database). Compare as strings so that, for
+     * example, "3" selects option 3 and null selects the "" option.
+     */
+    private function isOptionSelected($key): bool
+    {
+        if (is_array($this->value)) {
+            return in_array((string) $key, array_map('strval', $this->value), true);
+        }
+
+        return (string) $key === (string) $this->value;
     }
 
     public function setSize($count)

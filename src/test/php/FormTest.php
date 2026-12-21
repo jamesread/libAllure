@@ -148,6 +148,63 @@ class FormTest extends TestCase {
 
 	}
 
+	private function selectedOptions(ElementSelect $el) {
+		preg_match_all('/<option value = "([^"]*)" selected/', $el->render(), $matches);
+
+		return $matches[1];
+	}
+
+	private function getNumericSelect() {
+		$el = new ElementSelect('organizer', 'Organizer');
+		$el->addOption('Alpha', 12);
+		$el->addOption('Bravo', 345);
+		$el->addOption('(none)', 0);
+
+		return $el;
+	}
+
+	public function testSelectSelectsIntValue() {
+		$el = $this->getNumericSelect();
+		$el->setValue(345);
+
+		$this->assertEquals(array('345'), $this->selectedOptions($el));
+	}
+
+	public function testSelectSelectsNumericStringValue() {
+		// Values submitted via $_POST are strings, but numeric option keys are ints.
+		$el = $this->getNumericSelect();
+		$el->setValue('345');
+		$this->assertEquals(array('345'), $this->selectedOptions($el));
+
+		$el->setValue('0');
+		$this->assertEquals(array('0'), $this->selectedOptions($el));
+	}
+
+	public function testSelectNullValueSelectsEmptyOption() {
+		$el = new ElementSelect('venue', 'Venue');
+		$el->addOption('Alpha', 12);
+		$el->addOption('(none)', '');
+		$el->setValue(null);
+
+		$this->assertEquals(array(''), $this->selectedOptions($el));
+	}
+
+	public function testSelectUnknownValueSelectsNothing() {
+		$el = $this->getNumericSelect();
+		$el->setValue('999');
+		$this->assertEquals(array(), $this->selectedOptions($el));
+
+		$el->setValue(null);
+		$this->assertEquals(array(), $this->selectedOptions($el));
+	}
+
+	public function testSelectMultipleValues() {
+		$el = $this->getNumericSelect();
+		$el->multiple = true;
+		$el->setValue(array('12', '0'));
+
+		$this->assertEquals(array('12', '0'), $this->selectedOptions($el));
+	}
 }
 
 ?>
